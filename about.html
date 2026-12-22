@@ -195,7 +195,7 @@ window.Quarto = {
 </header>
 
 
-<p>Hi everyone! I’m Alaeddine, a freshly graduated master’s student who has taken quite a liking to recommender systems after my research work at Centre Borelli ENS. Without us noticing, they shape what we watch, listen to and buy, through social media, music apps and marketplaces. They also tend to put us in a bubble (no matter how much the exploration dial is tuned), because we humans are comfortable with our <span class="cn" data-title="We like what we know" data-key="habits"><span class="cn-term">habits</span><span class="cn-def">Did you know? On Deezer, about <strong>89%</strong> of the songs in a listening session are songs the listener had already played before. That is what Deezer’s own researchers measured on 3.4 million French users between March and August 2022.<br>
+<p>Hi everyone! I’m Alaeddine, a freshly graduated master’s student who has taken quite a liking to recommender systems after my research work at Centre Borelli ENS. Without us noticing, they shape what we watch, listen to and buy, through social media, music apps and marketplaces. They also tend to put us in a bubble (no matter how much the exploration dial is tuned), because we humans are comfortable with our <span class="cn" data-key="habits" data-title="We like what we know"><span class="cn-term">habits</span><span class="cn-def">Did you know? On Deezer, about <strong>89%</strong> of the songs in a listening session are songs the listener had already played before. That is what Deezer’s own researchers measured on 3.4 million French users between March and August 2022.<br>
 <span class="cn-more">Source: Tran, Salha-Galvan, Sguerra and Hennequin, Transformers Meet ACT-R: Repeat-Aware and Sequential Listening Session Recommendation, RecSys 2024 (arXiv 2408.16578), Section 4.5.1.</span></span></span> and we usually don’t like being pulled away from them.</p>
 <p>That’s why I wanted to understand what’s inside the box, at a deeper level. This blog is where I share my notes with you. I’ll put the accent on the intuition, which I believe matters a lot (alongside the maths, of course). And for each paper we dive into, you’ll find an animation that summarizes its whole pipeline: I find it really helps connect the dots between the different sections of a paper.</p>
 <div class="about-links">
@@ -289,7 +289,7 @@ window.Quarto = {
     }
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
-        var filterRegex = new RegExp('/' + window.location.host + '/');
+        var filterRegex = new RegExp("https:\/\/AlaeddineCHOUKR\.github\.io\/");
       var isInternal = (href) => {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
