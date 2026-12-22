@@ -1,0 +1,7 @@
+./.quarto/
+_site/
+_publish.yml
+.ipynb_checkpoints/
+__pycache__/
+.DS_Store
+CLAUDE.md

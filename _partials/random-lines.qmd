@@ -1,0 +1,212 @@
+<!-- The random-lines game: draw random lines through three item arrows, watch the
+     agreement rates converge to 1 - theta/pi, and watch 8 bits become one token.
+     Include in a post with: {{{< include /_partials/random-lines.qmd >}}} -->
+
+```{=html}
+<figure class="rl" id="rl">
+<style>
+.rl { margin: 2rem 0 2.2rem; }
+.rl-box { background: #F1E4CA; border: 1px solid #D9C6A3; border-radius: 10px; padding: 1rem 1.1rem .9rem; }
+.rl-title { font-family: "Fraunces", Georgia, serif; font-variant: small-caps; letter-spacing: .08em; color: #C2652A; font-size: .9rem; margin: 0 0 .5rem; }
+.rl-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 1.1rem; align-items: start; }
+.rl-plot { display: block; width: 100%; height: auto; background: #FBF6EC; border-radius: 8px; border: 1px solid #D9C6A3; }
+.rl-side { font-size: .84rem; line-height: 1.45; }
+.rl-buttons { display: flex; flex-wrap: wrap; gap: .4rem; margin: .7rem 0 0; }
+.rl-buttons button { font: inherit; font-size: .8rem; padding: .3rem .65rem; border-radius: 6px; cursor: pointer;
+  border: 1.5px solid #4A3222; background: #FBF6EC; color: #4A3222; }
+.rl-buttons button.rl-main { background: #4A3222; color: #FBF6EC; }
+.rl-buttons button:hover:not(:disabled) { border-color: #C2652A; }
+.rl-buttons button:disabled { opacity: .45; cursor: default; }
+.rl-buttons button:focus-visible { outline: 2px solid #C2652A; outline-offset: 2px; }
+.rl-stat { margin: 0 0 .65rem; }
+.rl-stat b { font-family: "Fraunces", Georgia, serif; color: #4A3222; font-weight: 600; }
+.rl-bar { position: relative; height: 9px; background: #FBF6EC; border: 1px solid #D9C6A3; border-radius: 5px; margin: .25rem 0 .15rem; }
+.rl-fill { position: absolute; left: 0; top: 0; bottom: 0; background: #C2652A; border-radius: 4px; width: 0; transition: width .25s; }
+@media (prefers-reduced-motion: reduce) { .rl-fill { transition: none; } }
+.rl-theory { position: absolute; top: -4px; bottom: -4px; width: 2px; background: #4A3222; }
+.rl-small { font-size: .78rem; color: #5C4633; }
+.rl-names { margin-top: .9rem; border-top: 1px solid #D9C6A3; padding-top: .6rem; font-size: .84rem; line-height: 1.45; }
+.rl-name { margin: 0 0 .55rem; }
+.rl-name-head { display: flex; justify-content: space-between; gap: .5rem; }
+.rl-name-head b { font-family: "Fraunces", Georgia, serif; color: #4A3222; font-weight: 600; }
+.rl-bits { display: inline-flex; gap: 2px; vertical-align: middle; margin-left: .3rem; }
+.rl-bits i { width: 9px; height: 9px; border: 1px solid #B79B73; border-radius: 2px; background: #FBF6EC; }
+.rl-bits i.one { background: #C2652A; border-color: #8C3B1E; }
+.rl-bits i.zero { background: #FBF6EC; border-color: #4A3222; }
+.rl-tokens { display: flex; flex-wrap: wrap; gap: 3px; margin-top: .25rem; min-height: 1.2rem; }
+.rl-tokens span { font-family: "JetBrains Mono", monospace; font-size: .68rem; padding: 0 .2rem; min-width: 2.1em; text-align: center; border-radius: 3px;
+  background: #FBF6EC; border: 1px solid #D9C6A3; color: #5C4633; }
+.rl-tokens span.same { background: #C2652A; border-color: #8C3B1E; color: #FBF6EC; }
+.rl-line { stroke: #4A3222; stroke-width: 2; }
+.rl-old { stroke: #B79B73; stroke-width: 1; opacity: .55; }
+@media (max-width: 640px) { .rl-grid { grid-template-columns: 1fr; } }
+</style>
+
+<div class="rl-box">
+<p class="rl-title">Puzzle: name the shop with random lines</p>
+<div class="rl-grid">
+  <div>
+    <svg class="rl-plot" viewBox="0 0 320 320" role="img" aria-label="Three item arrows in a circle, cut by random lines through the centre">
+      <circle cx="160" cy="160" r="128" fill="none" stroke="#D9C6A3" stroke-width="1.5"/>
+      <g class="rl-lines"></g>
+      <path class="rl-half" fill="#C2652A" fill-opacity=".13" d=""/>
+      <g class="rl-arrows"></g>
+      <circle cx="160" cy="160" r="3.5" fill="#4A3222"/>
+    </svg>
+    <div class="rl-buttons">
+      <button type="button" class="rl-main" data-n="1">Draw a line</button>
+      <button type="button" data-n="8">Draw 8 (one token)</button>
+      <button type="button" data-n="256">Draw them all</button>
+      <button type="button" data-reset>Start over</button>
+    </div>
+  </div>
+  <div class="rl-side" aria-live="polite">
+    <p class="rl-stat"><b>Lines drawn:</b> <span class="rl-n">0</span> of 256
+      <br><span class="rl-small">The shaded side of the latest line answers "1"; the other side answers "0".</span></p>
+    <div class="rl-stat" data-pair="wrist">
+      <b>Watch &amp; wristwatch</b> (30° apart): same answer on <span class="rl-pct">–</span>
+      <div class="rl-bar"><div class="rl-fill"></div><div class="rl-theory" style="left:83.3%"></div></div>
+      <span class="rl-small">The dark tick marks the prediction: 1 − 30/180 ≈ 83%.</span>
+    </div>
+    <div class="rl-stat" data-pair="teapot">
+      <b>Watch &amp; teapot</b> (90° apart): same answer on <span class="rl-pct">–</span>
+      <div class="rl-bar"><div class="rl-fill"></div><div class="rl-theory" style="left:50%"></div></div>
+      <span class="rl-small">The prediction: 1 − 90/180 = 50%, a coin toss.</span>
+    </div>
+  </div>
+</div>
+    <div class="rl-names">
+      <span class="rl-small">Every 8 answers make one token, a number from 1 to 256. A token
+      lit in orange is one the item shares with the watch, in the same position.</span>
+      <div class="rl-name" data-item="watch"><div class="rl-name-head"><span><b>Pocket watch</b><span class="rl-bits"></span></span><span class="rl-small rl-count"></span></div><div class="rl-tokens"></div></div>
+      <div class="rl-name" data-item="wrist"><div class="rl-name-head"><span><b>Wristwatch</b><span class="rl-bits"></span></span><span class="rl-small rl-count"></span></div><div class="rl-tokens"></div></div>
+      <div class="rl-name" data-item="teapot"><div class="rl-name-head"><span><b>Teapot</b><span class="rl-bits"></span></span><span class="rl-small rl-count"></span></div><div class="rl-tokens"></div></div>
+    </div>
+</div>
+<figcaption>Three items from Tick &amp; Tea, drawn as arrows. Each random line asks every item
+the same yes-or-no question: which side are you on? Arrows that point the same way keep
+giving the same answer.</figcaption>
+
+<script>
+(function () {
+  var root = document.getElementById('rl');
+  if (!root) return;
+  var C = 160, R = 128, MAX = 256, B = 8;
+  var items = [
+    { key: 'watch',  label: 'pocket watch', deg: 75 },
+    { key: 'wrist',  label: 'wristwatch',   deg: 45,  pToken: Math.pow(1 - 30 / 180, 8) },
+    { key: 'teapot', label: 'teapot',       deg: 165, pToken: Math.pow(1 - 90 / 180, 8) }
+  ];
+  var svgNS = 'http://www.w3.org/2000/svg';
+  var linesG = root.querySelector('.rl-lines');
+  var half = root.querySelector('.rl-half');
+  var arrowsG = root.querySelector('.rl-arrows');
+  var phis = [];                                   // normal angle of every line drawn so far
+
+  function pt(deg, r) {
+    var a = deg * Math.PI / 180;
+    return [C + r * Math.cos(a), C - r * Math.sin(a)];
+  }
+  function el(tag, attrs, parent) {
+    var e = document.createElementNS(svgNS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function bit(item, phi) { return Math.cos((item.deg - phi) * Math.PI / 180) > 0 ? 1 : 0; }
+
+  // arrows and labels, drawn once
+  var defs = el('defs', {}, arrowsG);
+  var mk = el('marker', { id: 'rl-head', viewBox: '0 0 10 10', refX: 8, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' }, defs);
+  el('path', { d: 'M0 0 L10 5 L0 10 z', fill: '#4A3222' }, mk);
+  items.forEach(function (it) {
+    var tip = pt(it.deg, 112);
+    el('line', { x1: C, y1: C, x2: tip[0], y2: tip[1], stroke: '#4A3222', 'stroke-width': 3, 'marker-end': 'url(#rl-head)' }, arrowsG);
+    var lab = pt(it.deg, 136);
+    var t = el('text', { x: lab[0], y: lab[1] + 4, 'text-anchor': 'middle', 'font-size': 13,
+      'font-family': 'Literata, Georgia, serif', fill: '#2B2118' }, arrowsG);
+    t.textContent = it.label;
+    it.badge = el('circle', { cx: tip[0], cy: tip[1], r: 0, fill: '#C2652A', stroke: '#8C3B1E', 'stroke-width': 1.5 }, arrowsG);
+  });
+
+  function tokensOf(item) {
+    var toks = [];
+    for (var t = 0; t + B <= phis.length; t += B) {
+      var v = 0;
+      for (var b = 0; b < B; b++) v += bit(item, phis[t + b]) << b;
+      toks.push(v + 1);                             // 1..256, as in the paper
+    }
+    return toks;
+  }
+
+  function render() {
+    var n = phis.length;
+    root.querySelector('.rl-n').textContent = n;
+
+    // lines: the latest bold with its shaded side, the previous few faint
+    linesG.textContent = '';
+    phis.slice(-12).forEach(function (phi, i, arr) {
+      var a = pt(phi + 90, 150), b = pt(phi - 90, 150);
+      el('line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], 'class': i === arr.length - 1 ? 'rl-line' : 'rl-old' }, linesG);
+    });
+    if (n) {
+      var phi = phis[n - 1], s = pt(phi - 90, R), e = pt(phi + 90, R);
+      half.setAttribute('d', 'M' + s[0] + ' ' + s[1] + ' A' + R + ' ' + R + ' 0 0 0 ' + e[0] + ' ' + e[1] + ' Z');
+    } else half.setAttribute('d', '');
+
+    // badge on each arrow tip: filled = answered 1 to the latest line
+    items.forEach(function (it) {
+      var on = n && bit(it, phis[n - 1]);
+      it.badge.setAttribute('r', n ? 6 : 0);
+      it.badge.setAttribute('fill', on ? '#C2652A' : '#FBF6EC');
+      it.badge.setAttribute('stroke', on ? '#8C3B1E' : '#4A3222');
+    });
+
+    // agreement rates
+    [['wrist', items[1]], ['teapot', items[2]]].forEach(function (p) {
+      var box = root.querySelector('[data-pair="' + p[0] + '"]');
+      var same = phis.filter(function (phi) { return bit(items[0], phi) === bit(p[1], phi); }).length;
+      box.querySelector('.rl-pct').textContent = n ? same + ' of ' + n + ' lines (' + Math.round(100 * same / n) + '%)' : '–';
+      box.querySelector('.rl-fill').style.width = n ? (100 * same / n) + '%' : '0';
+    });
+
+    // names: bits of the token in progress, then the finished tokens
+    var watchToks = tokensOf(items[0]);
+    items.forEach(function (it) {
+      var row = root.querySelector('[data-item="' + it.key + '"]');
+      var bitsEl = row.querySelector('.rl-bits'); bitsEl.textContent = '';
+      var start = n - (n % B);
+      for (var k = 0; k < B; k++) {
+        var sq = document.createElement('i');
+        if (start + k < n) sq.className = bit(it, phis[start + k]) ? 'one' : 'zero';
+        bitsEl.appendChild(sq);
+      }
+      var toks = tokensOf(it), tokEl = row.querySelector('.rl-tokens'), shared = 0;
+      tokEl.textContent = '';
+      toks.forEach(function (v, j) {
+        var s = document.createElement('span');
+        s.textContent = v;
+        if (it.key !== 'watch' && v === watchToks[j]) { s.className = 'same'; shared++; }
+        tokEl.appendChild(s);
+      });
+      row.querySelector('.rl-count').textContent = it.key === 'watch'
+        ? (toks.length ? toks.length + (toks.length === 1 ? ' token' : ' tokens') : '')
+        : (toks.length ? 'shares ' + shared + ' of ' + toks.length + ' (theory expects ' + (toks.length * it.pToken).toFixed(1) + ')' : '');
+    });
+
+    root.querySelectorAll('[data-n]').forEach(function (btn) { btn.disabled = n >= MAX; });
+  }
+
+  root.querySelectorAll('[data-n]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var k = Math.min(+btn.dataset.n, MAX - phis.length);
+      for (var i = 0; i < k; i++) phis.push(Math.random() * 360);
+      render();
+    });
+  });
+  root.querySelector('[data-reset]').addEventListener('click', function () { phis = []; render(); });
+  render();
+})();
+</script>
+</figure>
+```

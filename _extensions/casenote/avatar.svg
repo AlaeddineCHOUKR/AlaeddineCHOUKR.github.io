@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Magnifying glass emblem">
+  <defs>
+    <radialGradient id="lens" cx="40%" cy="35%" r="70%">
+      <stop offset="0" stop-color="#FFFDF6"/>
+      <stop offset="1" stop-color="#EAD6B2"/>
+    </radialGradient>
+  </defs>
+  <circle cx="48" cy="48" r="47" fill="#FBF6EC"/>
+  <circle cx="48" cy="48" r="43" fill="none" stroke="#D9C6A3" stroke-width="2" stroke-dasharray="3 4"/>
+  <!-- handle -->
+  <path d="M58 58 L76 76" stroke="#4A3222" stroke-width="10" stroke-linecap="round"/>
+  <path d="M63 63 L67 67" stroke="#C2652A" stroke-width="10" stroke-linecap="butt"/>
+  <!-- lens -->
+  <circle cx="42" cy="42" r="21" fill="url(#lens)" stroke="#4A3222" stroke-width="6"/>
+  <path d="M30 36 a14 14 0 0 1 9 -8" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity=".9"/>
+  <!-- question mark inside the lens -->
+  <path d="M37 38 a5.5 5.5 0 1 1 8.5 4.6 c-2 1.3 -3.5 2.4 -3.5 4.9" fill="none" stroke="#8C3B1E" stroke-width="3.4" stroke-linecap="round"/>
+  <circle cx="42" cy="53" r="2.2" fill="#8C3B1E"/>
+</svg>

@@ -1,0 +1,459 @@
+---
+title: "How recommenders name items"
+subtitle: "Part 1 of Who shares your name? How generative recommenders give every item a name, through two NeurIPS 2026 papers that make opposite bets."
+author: "Alaeddine Choukr-Allah"
+date: 2026-12-14
+categories: [generative recommendation, semantic IDs, NeurIPS 2026]
+description: "A random name, and a name with a family tree."
+image: tick-and-tea.svg
+resources: [tick-and-tea.svg]
+series: "Who shares your name?"
+part: 1
+stamp: "NeurIPS 2026"
+image-sign: "Tick & Tea"
+---
+
+<!--
+  HOW TO WRITE IN THIS TEMPLATE
+  · Case notes:  {{{< note key >}}} or {{{< note key "custom text" >}}}  (terms live in glossary.yml)
+  · Sidenotes:   ordinary footnotes [^1] appear in the right margin on desktop
+  · Takeaway:    ::: {.takeaway} ... :::
+  · Verdict box: ::: {.verdict grade="B"} ... :::
+  · Chapter tag: [Chapter 1]{.chapter-label} on the line above a ## heading
+  Before publishing: check every number against the paper PDFs (marked VERIFY below).
+-->
+
+## Before we start
+
+Hi everyone! I'm Alaeddine, a freshly graduated master's student who has taken quite a liking
+to recommender systems after my research work at Centre Borelli ENS. Without us noticing, they shape what we watch, listen to and buy,
+through social media, music apps and marketplaces. They also tend to put us in a bubble (no
+matter how much the exploration dial is tuned), because we humans are comfortable with our
+{{< note habits >}} and we usually don't like being pulled away from them.
+
+That's why I wanted to understand what's inside the box, at a deeper level. This blog is where
+I share my notes with you. I'll put the accent on the intuition, which I believe matters a lot
+(alongside the maths, of course). And for each paper we dive into, you'll find an animation
+that summarizes its whole pipeline: I find it really helps connect the dots between the
+different sections of a paper.
+
+In this series, I'll go through some of the most interesting generative recommendation papers
+from NeurIPS 2026, which just ended. They all revolve around one question: how should we give
+items a name that a model can read and write?
+
+Without further ado, let's get started!
+
+::: {.cold-open}
+This year at NeurIPS, a method that learns nothing at all, no gradients and no training,
+beat the state-of-the-art generative recommenders on the field's favourite benchmarks.
+Hold that thought. We will come back for it at the end of Part 2.
+:::
+
+## Tick & Tea
+
+Picture a small shop called **Tick & Tea**. It sells eight things. The top shelf holds
+things that tick; the bottom shelf holds things for tea. Our main character is a brass
+**pocket watch**. Follow it: everything in this series happens to it.
+
+A classic recommender gives every item its own private number and learns one vector per
+number, stored in an {{< note embedding-table >}}. That works for eight items. When
+{{< note vocab-size "$|V|$" >}} hits hundreds of millions or billions, the embedding table
+consumes terabytes of memory, because its size grows as {{< note big-o "$O(|V|d)$" >}}.
+And a brand-new item starts with a vector that knows nothing.[^private]
+
+[^private]: Worse, private numbers carry no meaning: item #48,213 and item #48,214 are no
+closer than any other pair. Nothing the model learns about one transfers to the other.
+
+Generative recommendation replaces the private number with a **name**: a short code of
+tokens called a {{< note semantic-id >}}. The pocket watch might be called $(1, 1)$.
+Its closest sibling, the wristwatch, is $(1, 2)$. The teapot lives far away at $(2, 1)$.
+
+{{< include /_partials/shop.qmd >}}
+
+The tokens are just integers. The sign over the door says "tick" and "tea", but the model
+never sees those words. What matters is the shape: every name is a path in a
+{{< note trie >}}, and items that share a prefix share a branch. To recommend, a model reads
+your history and writes the next item's name, one token at a time
+({{< note autoregressive "autoregressively" >}}), keeping the best candidates with
+{{< note beam-search >}}.
+
+That leaves two questions for this post: **who decides which items share a name, and does
+the tree they make matter?** The two papers below make opposite bets.
+
+[Chapter 1]{.chapter-label}
+
+## A random name
+
+Paper: [Rethinking Semantic ID Construction for Generative Recommendation: SimHash with
+Parallel Decoding and Semantic Alignment](https://arxiv.org/abs/2610.07402) (Liu, Chen, Wang,
+Yang, Yu). The authors call the method FLASH.
+
+### A suspect with a bad record
+
+Most systems learn their names. The standard method comes from a 2023 paper called
+{{< note tiger >}}: before the recommender sees a single customer, a separate neural network,
+a {{< note residual-quantization >}} autoencoder, is trained with one job, handing out names.
+It decides that the pocket watch and the wristwatch should share a first token and that the
+teapot should not. It is a second model to train, tune and keep in step with the first.
+
+There was a much cheaper way to hand out names, and everyone knew it: {{< note simhash >}},
+a 2002 trick that names things by asking random questions. TIGER's authors tried it. It lost,
+clearly, and the field drew the obvious conclusion: random names are bad names.
+
+This paper reopens the case. Its claim is that the names were never the problem; the
+reader was. SimHash names had been read the way tree-shaped names are read, one token at a
+time from left to right, and that was the mistake. Read them the right way, remind the model
+what each item means, and random names beat every learned scheme the authors compared against.
+
+To see why, we need to make a random name ourselves.
+
+### Naming by random lines
+
+First, turn every item into an arrow. A language model reads the pocket watch's title and
+description and returns a {{< note text-embedding >}}: a list of 3,072 numbers that you can
+picture as an arrow. Items that mean similar things get arrows that point in similar
+directions. The watch and the wristwatch point almost the same way; the teapot points
+somewhere else.
+
+Now draw a random line through the centre.[^hyperplane] Every arrow lands on one side or the
+other: write 1 for the shaded side, 0 for the other. That is one bit of every item's name,
+and nobody chose it.
+
+[^hyperplane]: In 3,072 dimensions the "line" is a {{< note hyperplane >}}, a flat sheet
+through the origin. On paper, a line through the centre of a circle is all we need.
+
+Eight lines give eight bits, which spell a number from 1 to 256: one token. 256 lines give
+32 tokens: a full name, exactly the size FLASH uses on its Beauty benchmark. Try it.
+
+{{< include /_partials/random-lines.qmd >}}
+
+Play with it for a minute and two things stand out. Line by line, the watch and the
+wristwatch give the same answer most of the time, while the watch and the teapot agree about
+half the time, like two coins. Token by token, the gap becomes huge: the wristwatch ends up
+sharing a handful of its 32 tokens with the watch; the teapot almost never shares one.
+
+Nobody trained anything. The similarity was already in the arrows; the random lines just
+copied it into the names.
+
+### Why the coin is loaded
+
+For a single item, each line is a fair coin. For two items, the coins are loaded: the closer
+the arrows, the more often they fall the same way. Here is exactly how much.
+
+Take the watch $x$ and the wristwatch $y$, with an {{< note angle >}} $\theta$ between them.
+A line gives them different answers only if it passes between the two arrows. A line through
+the centre can point in any direction across half a turn, $\pi$ radians (180°), all equally
+likely. The lines that pass between the two arrows make up a slice of width $\theta$.
+
+```{=html}
+<figure class="wedge">
+<svg viewBox="0 0 470 250" xmlns="http://www.w3.org/2000/svg" font-family="Literata, Georgia, serif" role="img"
+     aria-label="Two arrows at angle theta. Lines through the centre that fall inside the shaded slice separate them.">
+  <circle cx="160" cy="135" r="100" fill="#FBF6EC" stroke="#D9C6A3" stroke-width="1.5"/>
+  <path d="M160 135 L246.6 85 A100 100 0 0 0 194.2 41 Z" fill="#C2652A" fill-opacity=".22"/>
+  <path d="M160 135 L73.4 185 A100 100 0 0 0 125.8 229 Z" fill="#C2652A" fill-opacity=".22"/>
+  <line x1="69.6" y1="59.2" x2="250.4" y2="210.8" stroke="#5C4633" stroke-width="2" stroke-dasharray="6 5"/>
+  <line x1="235.8" y1="44.6" x2="84.2" y2="225.4" stroke="#C2652A" stroke-width="2.6"/>
+  <defs><marker id="wedge-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#4A3222"/></marker></defs>
+  <line x1="160" y1="135" x2="191.5" y2="48.5" stroke="#4A3222" stroke-width="3" marker-end="url(#wedge-head)"/>
+  <line x1="160" y1="135" x2="239.7" y2="89" stroke="#4A3222" stroke-width="3" marker-end="url(#wedge-head)"/>
+  <path d="M189.4 118 A34 34 0 0 0 171.6 103" fill="none" stroke="#4A3222" stroke-width="1.5"/>
+  <text x="192" y="104" font-size="15" fill="#4A3222">θ</text>
+  <text x="166" y="30" font-size="13" fill="#2B2118">x watch</text>
+  <text x="246" y="84" font-size="13" fill="#2B2118">y wristwatch</text>
+  <circle cx="160" cy="135" r="3.5" fill="#4A3222"/>
+  <line x1="300" y1="118" x2="336" y2="118" stroke="#C2652A" stroke-width="2.6"/>
+  <text x="344" y="114" font-size="12.5" fill="#2B2118">inside the slice:</text>
+  <text x="344" y="130" font-size="12.5" fill="#5C4633">the answers differ</text>
+  <line x1="300" y1="168" x2="336" y2="168" stroke="#5C4633" stroke-width="2" stroke-dasharray="6 5"/>
+  <text x="344" y="164" font-size="12.5" fill="#2B2118">outside the slice:</text>
+  <text x="344" y="180" font-size="12.5" fill="#5C4633">the answers agree</text>
+</svg>
+<figcaption>Only the lines that fall in the shaded slice separate the two arrows. The slice
+appears twice because a line runs both ways, but it still covers θ out of the π possible
+directions.</figcaption>
+</figure>
+```
+
+So the chance that a line separates them is $\theta/\pi$, and the chance that it doesn't
+(the two items get the same bit) is $1 - \theta/\pi$.
+
+That is the whole {{< note random-hyperplane >}}.
+
+### A name without a family tree
+
+Look again at the names in the puzzle. With the shop's tree names, the first token was
+special: it was the shelf, and siblings shared it. With random names, no position is special.
+Token 1 and token 23 are each answered by their own eight random lines. The watch and the
+wristwatch share some tokens, scattered anywhere along the name.
+
+A tree name is an address: country, city, street. Order matters, and the beginning matters
+most. A random name is a fingerprint: what counts is how many ridges match, not where they are.
+
+::: {.compare}
+|  | Tree name (TIGER) | Random name (FLASH) |
+|:--|:--|:--|
+| Similar items share | the first tokens (a prefix) | many tokens, in any position |
+| Is one position special? | yes: token 1 is the coarsest | no: all positions are alike |
+| Typical length | 4 tokens | 32 to 64 tokens |
+| Naming Beauty's 12,101 items | 67 s of training on a GPU | 0.06 s on a CPU[^timing] |
+:::
+
+[^timing]: From the paper's own tokenizer comparison (Table 2), with RQ-VAE as TIGER's
+quantizer. OPQ, the learned quantizer behind {{< note rpg >}}, takes 293 s.
+
+The last row is the paper's pitch. The rows above it are its diagnosis.
+
+### The whole case, scene by scene
+
+Enough theory; let's watch the machine run. Here is FLASH from the first label to the final
+recommendation, staged at Tick & Tea in two acts, plus one scene from backstage. Press Next,
+or sit back and let it play.
+
+{{< include /_partials/pipeline.qmd >}}
+
+So was the reader really the problem? The paper's first experiment is the confession. Take
+TIGER's setup and its 4-token names, made with SimHash instead, and change only how they are
+read: one token at a time, or all at once. Read all at once, the "bad" names improve a lot,
+though they still trail TIGER's learned names. The elastic band makes up the difference; in the
+full model it adds 7.5% to Recall@10 on Beauty. The random names were never guilty. They were
+read in the wrong order and left with no memory of what they meant.
+
+If you open the paper, here is the jargon decoder: the witnesses are
+{{< note parallel-decoding >}}, the sticker cabinet is a set of learned {{< note codebook >}}
+tables, and the elastic band is a semantic alignment loss.
+
+::: {.takeaway}
+A random name is good enough, if you read it like a fingerprint and remind the model what it means.
+:::
+
+::: {.verdict grade="B"}
+**Principled?** The naming earns an **A**: a theorem promises that similar items share tokens,
+and says how often. The witnesses and the elastic band earn a **B**: good ideas, proven by
+experiments rather than derived. Overall: **B**.
+
+**What they got.** First place on all four Amazon datasets, on every metric, against twelve
+rivals. On Beauty, {{< note recall-k "Recall@10" >}} of 0.0832, against 0.0809 for
+{{< note rpg >}} and 0.0648 for {{< note tiger >}}. Naming the whole shop takes 0.06 s on a CPU
+instead of 67 s of GPU training. On brand-new items ({{< note cold-start >}}), FLASH beats TIGER
+by 3.5% to 12.4%.
+
+**Caveat.** Give learned names the same witnesses and the same elastic band, and they tie
+(RQ-VAE) or win (OPQ, on Beauty and CDs). The magic is in the reading, not in the randomness.
+Random names are simply as good, and free.
+:::
+
+There is one more thing about FLASH I want to point out before moving on: its names have no
+tree. No token position matters more than another, and the authors did that on purpose. The
+next paper takes the opposite view. For its authors, the tree is one of the most useful things
+a name carries, and today's models don't really see it.
+
+[Chapter 2]{.chapter-label}
+
+## The name has a family tree
+
+Paper: [Trie-Aware Transformers for Generative Recommendation](https://arxiv.org/abs/2602.21677)
+(Xu, Chen, He, Yang, Yuan, Ding, Cao, Wang, Chen). The authors call the method TrieRec.
+
+I liked this paper because it starts from a simple observation that I had never thought
+about, and that seems obvious once you see it. Let me show it on our shop.
+
+### What the model actually sees
+
+In Tick & Tea, the names form a tree: the first token is the shelf, the second is the place
+on the shelf. The pocket watch $(1,1)$ and the wristwatch $(1,2)$ share a branch, and the
+teapot $(2,1)$ is on the other side.
+
+Now take a customer who bought an alarm clock $(1,3)$, a teacup $(2,2)$ and a wristwatch
+$(1,2)$. Before the model reads this history, the three names are written one after the
+other, as a single line of tokens:
+
+<p class="token-line"><span>1</span><span>3</span><span>2</span><span>2</span><span>1</span><span>2</span></p>
+
+This line is all the model gets. For each token it knows two things: its number, and its
+position in the line (that is what a {{< note positional-encoding >}} gives it). Two things
+that are obvious when you look at the tree are lost:
+
+- **The two 2s are different.** The 4th token is the teacup's place on the tea shelf, and the
+  6th is the wristwatch's place on the tick shelf. Same number, unrelated meaning: in a tree, a
+  token only makes sense together with the tokens above it.[^residual] For the model, though,
+  they are the same token, with the same vector.
+- **The two 1s are the same.** The 1st and the 5th tokens both mean "tick shelf". But they are
+  four positions apart, so for the model they look far from each other.
+
+[^residual]: With residual quantization this is literally true: the second token describes
+what is left after the first one. A 2 after a 1 and a 2 after a 2 are two different
+corrections that happen to share a number.
+
+To help me remember this, I picture a list of first names without surnames: "Anna, Tom, Lisa,
+Tom". You can't tell whether the two Toms are the same person or two people from different
+families. Here the surname, the shelf, is what's missing.
+
+So the model knows where each token sits in the line, but not where it sits in the tree.
+TrieRec adds this back in two ways:
+
+- **Fix 1:** tell each token where it belongs in the tree.
+
+- **Fix 2:** tell each pair of tokens how they are related in the tree.
+
+Notice that TrieRec doesn't touch the names at all. This is the main difference with FLASH.
+FLASH changed the names (random, with no tree) and the way they are written. TrieRec keeps the
+usual tree-shaped names and only changes how the Transformer reads them.
+
+### Fix 1: where each token belongs
+
+The first fix is the simpler one. For each item in the history, TrieRec takes its full name
+(for the teacup, $2$ and $2$) and passes it through a small neural network. The result goes
+through one projection per level of the tree, one for the shelf level and one for the place
+level, which gives one extra vector per token. This extra vector is added to the token's usual
+vector:
+
+$$
+\hat e \;=\; e \;+\; p .
+$$
+
+Here $e$ is the vector the model already had for the token (the same for every 2), and $p$ is
+the extra vector computed from the full name. The teacup and the wristwatch have different
+names, so their $p$ are different, and the two 2s are no longer identical.
+
+One detail I found interesting: $p$ is computed from the whole name, including the tokens
+that come after. The authors also tried a simpler version where each token only gets the sum
+of the tokens above it, and on most numbers it did worse than the plain model. So knowing the
+full item matters, not only the path above.
+
+### Fix 2: how two tokens are related
+
+The second fix is about pairs of tokens. Before reading how it works, try to describe the
+relation between two tokens yourself:
+
+{{< include /_partials/family-tree.qmd >}}
+
+The way I usually think about it: start from each token and walk up the tree towards the
+root, until the two paths meet. The meeting point is called the {{< note lca >}}. Then three
+numbers are enough to describe the relation:
+
+- how deep the meeting point is (0 for the root, 1 for a shelf),
+- how many steps the first token walked up,
+- how many steps the second token walked up.
+
+For example, the teacup's 2 and the wristwatch's 2 meet only at the root, after two steps
+each: $(0, 2, 2)$, nothing in common. The alarm clock's 3 and the wristwatch's 2 meet at the
+tick shelf after one step each: $(1, 1, 1)$, two items on the same shelf.
+
+Where does this go in the model? Into {{< note attention >}}. Quick reminder of how it works:
+when the Transformer processes a token $u$, it decides how much to look at every other token
+$v$. It computes a score for each pair, $q_u \cdot k_v$, from two vectors: the query $q_u$
+(what $u$ is looking for) and the key $k_v$ (what $v$ contains). A {{< note softmax >}} then
+turns the scores into weights that sum to one.
+
+TrieRec adds one term to this score:
+
+$$
+\text{score}(u, v) \;=\; q_u \cdot k_v \;+\; B\big(d^{\text{LCA}},\ \delta_u,\ \delta_v\big).
+$$
+
+$d^{\text{LCA}}$ is the depth of the meeting point, and $\delta_u$, $\delta_v$ are the number
+of steps each token walked up: exactly the three numbers from the puzzle. $B$ is not a
+formula, it is a small table with one learned number per possible triple. If two tokens are
+close in the tree, the model can give their pair a higher score; if they come from different
+shelves, a lower one.[^plumbing]
+
+[^plumbing]: To keep the formula short I left out two details. The first term is divided by
+the square root of the vector size, to keep scores in a reasonable range. And the base model
+already adds a small bonus for tokens that are close in the line; TrieRec keeps it and adds the
+tree bonus on top.
+
+What I really liked here is that nothing forces the table to favour close tokens: the model
+could learn any values. When the authors looked at the learned table (on the Beauty dataset),
+it had found the tree by itself. Items sharing a longer prefix get a bigger bonus, a deeper
+meeting point gets a bigger bonus, and the extra token used only to separate
+{{< note collision "colliding names" >}} gets a negative bonus, which makes sense since it
+carries no meaning.
+
+### FLASH and TrieRec side by side
+
+::: {.compare}
+|  | FLASH (Chapter 1) | TrieRec |
+|:--|:--|:--|
+| The names | random (SimHash), no tree | from a learned tokenizer, shaped like a tree |
+| Does the order of tokens matter? | no, all positions are equal | yes, the first token is the most general |
+| What the paper changes | the names, and how they are read and written | only how the Transformer reads the names |
+| How the next name is written | all tokens at once | one token at a time, down the tree |
+| What it adds | an alignment loss | two signals: where a token belongs, how two tokens are related |
+:::
+
+The two papers disagree on one question: is the tree in a name useful? FLASH says you can do
+without it. TrieRec says the problem is that models never really used it. Both beat their
+baselines, so I'll come back to this question in Part 2.
+
+### The whole pipeline, step by step
+
+To put everything together, here is TrieRec from the names to the recommendation, in seven
+short episodes. Press Next, or play it.
+
+{{< include /_partials/trierec-pipeline.qmd >}}
+
+### Does it work?
+
+The authors added TrieRec to three existing generative recommenders, the
+{{< note backbone "backbones" >}} TIGER, CoST and LETTER, and tested on four datasets. In their
+main table all 24 numbers improve (3 models, 4 datasets, 2 metrics), by 8.83% on average, for
+less than 10% extra time. They also compare with four other ways of adding tree information to
+positions, and TrieRec is best on 23 of the 24 numbers.
+
+The {{< note ablation "ablations" >}} show that both fixes are needed. With LETTER on
+MovieLens-1M, {{< note ndcg-k "NDCG@10" >}} is 0.1129 with both fixes, 0.0946 without Fix 1
+and 0.1061 without Fix 2.
+
+The experiment I found the most useful is a control. Adding the two fixes also adds
+parameters, so is the gain coming from the tree, or just from a bigger model? To check, the
+authors scramble the tree inside one of the fixes: each item gets another item's path, or each
+pair gets a wrong meeting point. The real tree always wins. But on MovieLens-1M the scrambled
+versions still keep about two thirds of the gain, so part of the improvement comes from the
+extra capacity and not from the tree. I appreciate that they report it, because it doesn't
+fully flatter their method.
+
+If you open the paper: Fix 1 is called {{< note tae >}}, Fix 2 is {{< note tre >}}, and
+following only branches that exist is constrained {{< note beam-search >}}.
+
+::: {.takeaway}
+TrieRec doesn't change the names. It helps the model see the tree they form, by telling each token where it belongs and each pair of tokens how they are related.
+:::
+
+::: {.verdict grade="B"}
+**Principled?** **B**. The problem is clearly identified, and each fix answers one part of it.
+Both fixes are tested with ablations and with a scrambled-tree control. Nothing is derived from
+a guarantee, though: the bonus table could learn anything, and it happens to learn something
+sensible.
+
+**What they got.** Gains on all three backbones and all four datasets, 8.83% on average, for
+less than 10% extra time. With LETTER on Beauty, NDCG@10 goes from 0.0427 to 0.0464 (+8.7%)
+and {{< note recall-k "Recall@10" >}} from 0.0765 to 0.0794 (+3.8%). The largest gain is on
+MovieLens-1M, where TIGER's NDCG@10 improves by 15.5%.
+
+**Caveat.** The gains are uneven: on Amazon, TIGER's Recall@10 barely moves (+0.6% on Beauty,
++0.1% on Toys, not significant), and the big jumps come from MovieLens-1M, a catalogue of only
+3,416 movies. And a scrambled tree still keeps about two thirds of the MovieLens gain, so not
+all of the improvement comes from the tree.
+:::
+
+So after two chapters we have two papers that disagree. FLASH removes the tree and writes the
+whole name at once. TrieRec keeps the tree and makes the model follow it, token by token. Both
+beat their baselines, which leaves a question I'll come back to in Part 2: how much does the
+tree really matter?
+
+## Next time
+
+In this part we saw two ways of giving items a name. In Part 2 the names are already chosen,
+and I'll look at what happens next, through three questions:
+
+- **Does the order of the tokens matter?** FLASH writes all the tokens of a name at once.
+  TrieRec writes them one by one, following the tree. A third paper starts with every token of
+  the name hidden and reveals them over a few steps, in no fixed order. If that works well, how
+  important is the tree really?
+- **How do you make a model forget an item?** Sometimes a recommender has to stop
+  recommending something. But the pocket watch shares part of its name with the wristwatch and
+  the alarm clock. How do you remove the pocket watch without damaging its siblings?
+- **What was the method from the very beginning?** At the top of this post I mentioned a
+  method that learns nothing and still beats the best models. I'll explain how it works, and
+  what it tells us about the benchmarks used to compare all of these papers.

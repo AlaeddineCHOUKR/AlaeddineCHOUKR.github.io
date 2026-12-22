@@ -1,0 +1,31 @@
+<%
+// Landing-page listing: every post is a "case file". On hover (or keyboard focus) the shutter over
+// the picture slides up and reveals the post's illustration (for Part 1, the animated Tick & Tea shop).
+// The output is wrapped in a raw-HTML block so Quarto's markdown reader leaves it untouched.
+%>
+```{=html}
+<div class="casefiles list">
+<% for (const item of items) { %>
+<a class="casefile" href="<%- item.path %>" <%= metadataAttrs(item) %>>
+<div class="cf-folder">
+<span class="cf-tab">Case file<% if (item.part) { %> · No. <%= String(item.part).padStart(2, "0") %><% } %></span>
+<% if (item.series) { %><p class="cf-series"><%= item.series %><% if (item.part) { %> · Part <%= item.part %><% } %></p><% } %>
+<h2 class="cf-title"><%= item.title %></h2>
+<% if (item.description) { %><p class="cf-desc"><%- item.description %></p><% } %>
+<p class="cf-meta"><% if (item.date) { %><span><%= item.date %></span><% } %><% if (item['reading-time']) { %><span><%= item['reading-time'] %> read</span><% } %></p>
+<span class="cf-open">Open the case <span aria-hidden="true">&rarr;</span></span>
+<% if (item.stamp) { %><span class="cf-stamp" aria-hidden="true"><%= item.stamp %></span><% } %>
+</div>
+<% if (item.image) { %>
+<div class="cf-window" aria-hidden="true">
+<img src="<%- item.image.replace(/^\//, '') %>" alt="" loading="lazy">
+<div class="cf-shutter">
+<span class="cf-shutter-sign"><%= item['image-sign'] || 'Peek inside' %></span>
+<span class="cf-shutter-hint">hover to lift the shutter</span>
+</div>
+</div>
+<% } %>
+</a>
+<% } %>
+</div>
+```

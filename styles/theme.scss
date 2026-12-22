@@ -1,0 +1,258 @@
+/*-- scss:defaults --*/
+
+// Palette: parchment, ink brown, burnt orange. Warm and bookish, readable at length.
+$parchment:      #FBF6EC;
+$parchment-deep: #F1E4CA;
+$ink:            #2B2118;
+$ink-soft:       #5C4633;
+$umber:          #4A3222;
+$amber:          #C2652A;
+$rust:           #8C3B1E;
+$rule:           #D9C6A3;
+
+$body-bg:    $parchment;
+$body-color: $ink;
+$link-color: $rust;
+$headings-color: $umber;
+$primary: $rust;
+$code-color: $rust;
+$border-color: $rule;
+$navbar-bg: $parchment;
+$navbar-fg: $umber;
+$navbar-hl: $amber;
+$footer-bg: $parchment;
+$web-font-path: false;   // no Google Fonts request: everything is self-hosted
+
+// Fonts are self-hosted (assets/fonts): no external requests, no layout shift.
+$font-family-serif: "Literata", Georgia, "Times New Roman", serif;
+$font-family-sans-serif: $font-family-serif;
+$font-family-monospace: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+$headings-font-family: "Fraunces", Georgia, serif;
+$headings-font-weight: 600;
+$font-size-root: 19px;       // long-form reading size
+$line-height-base: 1.65;
+
+/*-- scss:rules --*/
+// @font-face rules live in styles/fonts.css
+
+
+body {
+  font-optical-sizing: auto;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, .title, .quarto-title .title {
+  font-optical-sizing: auto;
+  letter-spacing: -0.01em;
+}
+.quarto-title .title { font-size: 2.6rem; line-height: 1.15; }
+.quarto-title .subtitle { font-family: $font-family-serif; font-style: normal; color: $ink-soft; }
+h2 { margin-top: 2.6rem; padding-bottom: .25rem; border-bottom: 1px solid $rule; }
+h3 { margin-top: 1.8rem; color: $rust; }
+
+// Chapter label above an h2, e.g. "Chapter 1"
+.chapter-label {
+  font-family: $headings-font-family; font-variant: small-caps; letter-spacing: .08em;
+  color: $amber; font-size: .85rem; margin-bottom: -1.6rem; margin-top: 2.6rem;
+}
+
+// Margin notes and sidenotes: smaller, softer ink
+.column-margin, .margin-aside, .footnotes, .csl-entry { font-size: .8rem; line-height: 1.5; color: $ink-soft; }
+
+// Cold open: the hook paragraph at the top of a post
+.cold-open {
+  font-size: 1.12rem; font-style: normal; color: $umber;
+  border-left: 3px solid $amber; padding: .2rem 0 .2rem 1.1rem; margin: 1.6rem 0 2.2rem;
+}
+
+// Verdict box: ::: {.verdict grade="B"} ... :::
+.verdict {
+  position: relative;
+  background: $parchment-deep;
+  border: 1px solid $rule; border-left: 5px solid $umber;
+  border-radius: 6px; padding: 1rem 1.2rem 0.4rem 1.2rem; margin: 1.8rem 0;
+  font-size: .95rem;
+  &::before {
+    content: "Verdict"; display: block;
+    font-family: $headings-font-family; font-variant: small-caps; letter-spacing: .08em;
+    color: $amber; margin-bottom: .3rem;
+  }
+  &[data-grade]::after {
+    content: attr(data-grade);
+    position: absolute; top: .7rem; right: .9rem;
+    width: 2.1rem; height: 2.1rem; border-radius: 50%;
+    display: grid; place-items: center;
+    font-family: $headings-font-family; font-weight: 700; font-size: 1.1rem;
+    color: $parchment; background: $umber; box-shadow: 0 0 0 3px $amber;
+  }
+}
+
+// "In one line" takeaway under a section
+.takeaway {
+  font-family: $headings-font-family; font-size: 1.05rem; color: $umber;
+  border-top: 1px solid $rule; border-bottom: 1px solid $rule;
+  padding: .6rem 0; margin: 1.6rem 0; text-align: center;
+}
+
+// Comparison tables inside posts
+.compare table { font-size: .88rem; }
+.compare th { font-family: $headings-font-family; color: $umber; font-weight: 600; }
+
+// Figures drawn in the theme colours
+figure, .figure { margin: 1.6rem 0; }
+.figure-caption, figcaption { font-size: .85rem; color: $ink-soft; font-style: normal; }
+
+code { font-size: .86em; }
+.katex { font-size: 1.04em; }
+
+// Listing page
+.quarto-listing .listing-title, .quarto-post .listing-title { font-family: $headings-font-family; }
+
+// Phones: smaller title block so the story starts on the first screen
+@media (max-width: 760px) {
+  .quarto-title .title { font-size: 2rem; }
+  .quarto-title .subtitle { font-size: 1.05rem; }
+  .cold-open { font-size: 1.02rem; }
+}
+
+// A flattened token stream shown inline (TrieRec chapter)
+.token-line { display: flex; justify-content: center; gap: .4rem; margin: 1.1rem 0 1.2rem; }
+.token-line span {
+  font-family: $font-family-monospace; font-weight: 700; font-size: 1.15rem; color: $umber;
+  width: 2.3rem; height: 2.3rem; display: inline-flex; align-items: center; justify-content: center;
+  background: $parchment; border: 2px solid #B79B73; border-radius: 6px;
+}
+.token-line span:nth-child(4), .token-line span:nth-child(6) { background: $amber; border-color: $rust; color: $parchment; }
+
+// ---------------------------------------------------------------------------------------------
+// Landing page: hero and "case file" cards (templates/casefile.ejs)
+// ---------------------------------------------------------------------------------------------
+.hero { text-align: center; max-width: 760px; margin: 2.4rem auto 3.4rem; }
+.hero-emblem { width: 58px; height: 58px; }
+.hero-kicker {
+  font-family: $headings-font-family; font-variant: small-caps; letter-spacing: .16em;
+  color: $amber; font-size: .9rem; margin: .5rem 0 .1rem;
+}
+.hero .hero-title {
+  font-size: 3.1rem; font-weight: 700; line-height: 1.1; color: $umber;
+  margin: 0; padding: 0; border: none;
+}
+.hero-rule {
+  display: flex; align-items: center; gap: .8rem; width: 280px; margin: 1rem auto 1.1rem; color: $amber;
+  span { flex: 1; height: 1px; background: $rule; }
+  i { font-style: normal; font-size: .9rem; }
+}
+.hero-sub { font-style: normal; color: $ink-soft; font-size: 1.08rem; max-width: 620px; margin: 0 auto; }
+
+.casefiles { max-width: 1080px; margin: 0 auto 4.5rem; display: grid; gap: 3.2rem; }
+
+.casefile {
+  display: grid; grid-template-columns: 1.05fr 1fr; gap: 2.2rem; align-items: center;
+  color: $ink; text-decoration: none; isolation: isolate;
+  &:hover, &:focus-visible { color: $ink; text-decoration: none; }
+  &:focus-visible { outline: 2px dashed $amber; outline-offset: 8px; border-radius: 14px; }
+}
+
+// the manila folder
+.cf-folder {
+  position: relative; margin-top: 1.5rem;
+  padding: 2.4rem 2.1rem 1.9rem;
+  background: linear-gradient(170deg, #F4E4C3 0%, #EBD5A8 100%);
+  border: 1px solid #CDB07E; border-radius: 3px 14px 14px 14px;
+  box-shadow: 0 1px 0 rgba(255,255,255,.6) inset, 0 12px 26px rgba(43,33,24,.16);
+  transition: box-shadow .35s ease;
+  &::before {             // a sheet of paper tucked inside the folder
+    content: ""; position: absolute; z-index: -1; inset: 14px -7px -7px 16px;
+    background: $parchment; border: 1px solid $rule; border-radius: 6px;
+    transform: rotate(1.4deg); box-shadow: 0 6px 14px rgba(43,33,24,.12);
+  }
+}
+.cf-tab {
+  position: absolute; top: -1.55rem; left: -1px;
+  padding: .3rem 1.1rem .3rem;
+  background: #F4E4C3; border: 1px solid #CDB07E; border-bottom: none; border-radius: 10px 10px 0 0;
+  font-family: $headings-font-family; font-variant: small-caps; letter-spacing: .1em; font-size: .82rem; color: $umber;
+}
+.cf-series {
+  font-family: $headings-font-family; font-variant: small-caps; letter-spacing: .12em;
+  color: $amber; font-size: .88rem; margin: 0 0 .35rem;
+}
+.casefile .cf-title {
+  font-family: $headings-font-family; font-size: 2.05rem; font-weight: 700; line-height: 1.15;
+  color: $umber; margin: 0 0 .7rem; padding: 0; border: none;
+}
+.cf-desc { font-style: normal; color: $ink-soft; font-size: 1.02rem; margin: 0 0 1rem; }
+.cf-meta {
+  font-size: .8rem; color: $ink-soft; letter-spacing: .02em; margin: 0 0 1.1rem;
+  span + span::before { content: "·"; margin: 0 .5rem; color: $amber; }
+}
+.cf-open {
+  font-family: $headings-font-family; font-weight: 600; color: $rust;
+  border-bottom: 1.5px dotted $amber; padding-bottom: 1px;
+  span { display: inline-block; transition: transform .3s ease; }
+}
+.cf-stamp {
+  position: absolute; top: 1.2rem; right: 1.3rem; transform: rotate(-9deg);
+  padding: .2rem .6rem; border: 3px double $rust; border-radius: 4px;
+  font-family: $headings-font-family; font-weight: 700; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase;
+  color: $rust; opacity: .78; mix-blend-mode: multiply;
+}
+
+// the shop window, with a wooden shutter that lifts on hover
+.cf-window {
+  position: relative; overflow: hidden; border-radius: 14px; aspect-ratio: 720 / 470;
+  background: #3A2618; box-shadow: 0 12px 28px rgba(43,33,24,.24);
+  img { display: block; width: 100%; height: 100%; }
+}
+.cf-shutter {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .7rem;
+  background:
+    linear-gradient(180deg, rgba(0,0,0,0) 0 92%, rgba(0,0,0,.25) 100%),
+    repeating-linear-gradient(180deg, #6B4423 0 20px, #5A3820 20px 22px, #4A2E18 22px 24px);
+  transition: transform .8s cubic-bezier(.65,.05,.3,1);
+  &::after {               // brass handle
+    content: ""; position: absolute; bottom: 14px; left: 50%; width: 64px; height: 8px; margin-left: -32px;
+    background: linear-gradient(#E2B85C, #9A6B25); border-radius: 4px; box-shadow: 0 2px 3px rgba(0,0,0,.35);
+  }
+}
+.cf-shutter-sign {
+  padding: .55rem 1.6rem; background: $umber; border: 3px solid $amber; border-radius: 6px;
+  box-shadow: 0 0 0 4px $umber, 0 6px 14px rgba(0,0,0,.35);
+  font-family: $headings-font-family; font-weight: 700; font-size: 1.5rem; letter-spacing: .18em; text-transform: uppercase;
+  color: #F3D9A8;
+}
+.cf-shutter-hint { font-style: normal; font-size: .82rem; color: #E9B98F; }
+
+.casefile:hover, .casefile:focus-visible {
+  .cf-shutter { transform: translateY(-101%); }
+  .cf-folder { box-shadow: 0 1px 0 rgba(255,255,255,.6) inset, 0 18px 32px rgba(43,33,24,.22); }
+  .cf-open span { transform: translateX(5px); }
+}
+
+// touch screens cannot hover: show the shop directly
+@media (hover: none) { .cf-shutter { display: none; } }
+@media (prefers-reduced-motion: reduce) { .cf-shutter, .cf-folder, .cf-open span { transition: none; } }
+@media (max-width: 860px) {
+  .casefile { grid-template-columns: 1fr; gap: 1.4rem; }
+  .hero .hero-title { font-size: 1.85rem; }
+  .casefile .cf-title { font-size: 1.6rem; }
+  .cf-folder { padding: 2.4rem 1.4rem 1.6rem; }
+  .cf-stamp { top: .55rem; right: .8rem; font-size: .62rem; }
+}
+
+// About page: contact links
+.about-links { display: flex; flex-wrap: wrap; gap: .7rem; margin: 2.2rem 0 1rem; }
+.about-links a {
+  display: inline-flex; align-items: center; gap: .6rem; padding: .6rem .85rem .6rem .7rem;
+  background: $parchment-deep; border: 1px solid $rule; border-left: 4px solid $amber; border-radius: 6px;
+  color: $umber; text-decoration: none; transition: box-shadow .25s ease, border-color .25s ease;
+  svg { width: 1.35rem; height: 1.35rem; flex: none; }
+  span { display: flex; flex-direction: column; font-family: $headings-font-family; font-weight: 600; line-height: 1.25; }
+  small { font-family: $font-family-serif; font-weight: 400; font-size: .72rem; color: $ink-soft; }
+  &:hover, &:focus-visible { color: $rust; border-color: $amber; box-shadow: 0 6px 16px rgba(43,33,24,.14); }
+}
+
+// No italic anywhere in the text (author's choice); bold stays. Maths (KaTeX) keeps its own fonts.
+em, i, cite, dfn, var, address, blockquote, figcaption, .figure-caption,
+.quarto-title .subtitle, .quarto-title-meta, .listing-description, .cn-more { font-style: normal; }

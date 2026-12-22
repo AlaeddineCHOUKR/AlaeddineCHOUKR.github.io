@@ -1,0 +1,287 @@
+# Every term you can open as a case note.
+# Use it in a post with:   {{< note key >}}   or   {{< note key "custom text" >}}
+# `def` is Markdown: maths ($...$), **bold** and [links](https://...) all work.
+# `label` is optional: the wording shown in the running text (defaults to `term`).
+# `more` is optional: an extra line at the bottom of the card.
+
+glossary:
+
+  big-o:
+    term: "Big-O notation"
+    def: >-
+      A way of saying how a cost (time or memory) grows as the input gets bigger,
+      ignoring constant factors. $O(|V|d)$ means the memory grows in proportion to the
+      number of items $|V|$ times the vector size $d$: double the catalogue, double the memory.
+
+  vocab-size:
+    term: "$|V|$: the item vocabulary"
+    def: >-
+      The number of distinct items the model can recommend. In a classic recommender,
+      every one of them gets its own row in the embedding table.
+
+  embedding-table:
+    term: "Embedding table"
+    label: "embedding table"
+    def: >-
+      A lookup table holding one learned vector per item. With $|V|$ items and $d$
+      dimensions it stores $|V| \times d$ numbers.
+    more: >-
+      One billion items × 256 dimensions × 4 bytes ≈ 1 terabyte.
+
+  semantic-id:
+    term: "Semantic ID"
+    def: >-
+      A short tuple of tokens that names an item, such as $(12, 7, 201)$. Similar items
+      get names that overlap (in most systems, names that start the same way), so whatever
+      the model learns about one of them partly transfers to its neighbours.
+
+  codebook:
+    term: "Codebook"
+    label: "codebook"
+    def: >-
+      A fixed list of $K$ vectors. To quantize a vector, replace it by the index of the
+      closest codebook entry. Each position in a Semantic ID picks one entry from a codebook.
+    more: >-
+      In FLASH nothing is quantized this way: each position simply owns a table of 256
+      learned vectors, one per possible token value.
+
+  residual-quantization:
+    term: "Residual quantization (RQ-VAE)"
+    label: "residual quantization"
+    def: >-
+      Quantization in stages. Pick the closest code, subtract it, then quantize what is left
+      over (the residual) with the next codebook. The first token is coarse, later tokens
+      add finer detail. RQ-VAE learns these codebooks inside an autoencoder.
+
+  autoregressive:
+    term: "Autoregressive generation"
+    label: "autoregressive generation"
+    def: >-
+      Producing a sequence one token at a time, each token conditioned on everything
+      before it: $p(c_1,\dots,c_m) = \prod_{j} p(c_j \mid c_{<j})$.
+
+  beam-search:
+    term: "Beam search"
+    label: "beam search"
+    def: >-
+      Instead of keeping only the single most likely next token, keep the $B$ most likely
+      partial sequences at every step. At the end you get a ranked list of complete codes,
+      which is exactly a top-$K$ recommendation list.
+
+  trie:
+    term: "Prefix tree (trie)"
+    label: "prefix tree"
+    def: >-
+      A tree in which every path from the root spells out one code. Items whose codes share
+      their first tokens share a branch. Generation can be restricted to the tree so that
+      the model only ever produces codes of items that exist.
+
+  lca:
+    term: "Lowest common ancestor"
+    label: "lowest common ancestor"
+    def: >-
+      For two leaves of a tree, the deepest node that lies on both of their paths from the
+      root. A deep common ancestor means a long shared prefix, which means closely related items.
+
+  simhash:
+    term: "SimHash"
+    def: >-
+      A hashing trick that needs no training. Draw random hyperplanes once; each item gets
+      bit $1$ if its embedding lies on the positive side of a hyperplane and $0$ otherwise.
+      Vectors pointing in similar directions end up with similar bits.
+
+  random-hyperplane:
+    term: "Random hyperplane lemma"
+    label: "random-hyperplane lemma"
+    def: >-
+      For a random Gaussian direction $r$ and two vectors at angle $\theta$:
+      $\Pr[\operatorname{sign}(r^\top x) = \operatorname{sign}(r^\top y)] = 1 - \theta/\pi$.
+      Smaller angle, more likely to agree.
+
+  recall-k:
+    term: "Recall@K"
+    def: >-
+      The share of test cases where the true next item appears among the model's top $K$
+      suggestions. With a single held-out item per user it is the same as hit rate.
+
+  ndcg-k:
+    term: "NDCG@K"
+    def: >-
+      Like Recall@K, but a hit near the top is worth more: a hit at rank $r$ scores
+      $1/\log_2(r+1)$, so rank 1 scores 1 and rank 3 scores 0.5.
+
+  collision:
+    term: "ID collision"
+    label: "ID collision"
+    def: >-
+      Two different items end up with exactly the same Semantic ID, so the model cannot
+      tell them apart. A common fix is to append one extra token that separates them.
+
+  cold-start:
+    term: "Cold start"
+    label: "cold start"
+    def: >-
+      An item (or user) with little or no interaction history. Content-based codes can still
+      place a brand-new item next to similar ones.
+
+  leave-last-out:
+    term: "Leave-last-out evaluation"
+    label: "leave-last-out evaluation"
+    def: >-
+      For every user, hide the final interaction and ask the model to predict it from
+      everything before. The standard protocol on the Amazon review benchmarks.
+
+  text-embedding:
+    term: "Text embedding"
+    label: "text embedding"
+    def: >-
+      A language model reads an item's title and description and returns a long list of
+      numbers: an arrow in a space with thousands of directions. Texts that mean similar
+      things get arrows pointing in similar directions.
+    more: >-
+      FLASH uses OpenAI's text-embedding-3-large: 3,072 numbers per item.
+
+  hyperplane:
+    term: "Hyperplane"
+    label: "hyperplane"
+    def: >-
+      A flat cut through the space that passes through the origin: a line in 2D, a plane in
+      3D, a flat sheet in 3,072D. It splits the space into two sides. Pick its normal
+      direction $r$; a point $x$ is on the positive side when $r^\top x > 0$.
+
+  angle:
+    term: "Angle between embeddings"
+    label: "angle"
+    def: >-
+      How far apart two arrows point: $\cos\theta = x^\top y \,/\, (\lVert x\rVert\,\lVert y\rVert)$.
+      Same direction: $\theta = 0°$. Unrelated: about $90°$. Its cosine is the
+      cosine similarity that embedding models are trained to make meaningful.
+
+  lsh:
+    term: "Locality-sensitive hashing"
+    label: "locality-sensitive hashing"
+    def: >-
+      A family of hash functions built on purpose so that similar inputs get the same
+      hash more often than dissimilar ones. Ordinary hashing does the opposite: it scatters
+      near-identical inputs. SimHash is the member of the family that measures angles.
+
+  parallel-decoding:
+    term: "Parallel decoding"
+    label: "parallel decoding"
+    def: >-
+      Predicting every token of a name in a single step, each by its own small output head,
+      instead of one after another. Fast, and blind to order: it assumes that, once the
+      user's history is known, the tokens don't need to know about each other:
+      $p(c_1,\dots,c_m \mid h) = \prod_j p_j(c_j \mid h)$.
+    more: >-
+      Also called multi-token prediction.
+
+  product-quantization:
+    term: "Product quantization (OPQ)"
+    label: "product quantization"
+    def: >-
+      Cut the embedding into $m$ chunks and quantize each chunk with its own small codebook.
+      The $m$ tokens describe different chunks, so they have no natural order.
+      Optimized PQ (OPQ) first learns a rotation so that each chunk carries a fair share
+      of the information.
+
+  tiger:
+    term: "TIGER"
+    def: >-
+      The 2023 NeurIPS paper (Rajput et al., Google) that started Semantic-ID recommendation:
+      residual-quantized names of three tokens plus a tie-breaker, written one token at a time
+      by a Transformer with beam search. Its ablation tried SimHash names and found them
+      clearly worse than learned ones.
+
+  rpg:
+    term: "RPG"
+    def: >-
+      Hou et al., KDD 2025: long Semantic IDs (dozens of tokens) built with optimized product
+      quantization and predicted in parallel. The strongest baseline FLASH reports, and the
+      source of its scoring trick.
+
+  softmax:
+    term: "Softmax"
+    label: "softmax"
+    def: >-
+      Turns a list of scores into probabilities: exponentiate each score, divide by the total.
+      A temperature $\tau$ divides the scores first: small $\tau$ makes the winner take
+      almost everything, large $\tau$ spreads the probability out.
+
+  cross-entropy:
+    term: "Cross-entropy loss"
+    label: "cross-entropy"
+    def: >-
+      The training penalty $-\log p(\text{correct answer})$. Zero when the model puts all its
+      probability on the right answer, large when it puts almost none there.
+
+  ablation:
+    term: "Ablation"
+    label: "ablation"
+    def: >-
+      An experiment that removes or swaps one part of a method and keeps everything else
+      fixed, to measure how much that part was really doing.
+
+
+  attention:
+    term: "Attention"
+    label: "attention"
+    def: >-
+      How a Transformer lets each token gather information from the others. Every token asks a
+      question (a vector $q$), every token advertises what it holds (a vector $k$), and the
+      score of a pair is how well they match, $q \cdot k$. A softmax turns the scores
+      into shares that add up to one, and the token listens to each other token in proportion.
+    more: >-
+      A real Transformer runs several of these "heads" side by side and stacks a few layers of them.
+
+  positional-encoding:
+    term: "Positional encoding"
+    label: "positional encoding"
+    def: >-
+      Attention by itself treats its input as a bag, so it cannot tell "1 3 2" from "2 3 1".
+      A positional encoding adds the order back: either a vector added to each token
+      (absolute: "I am at place 5") or a bonus added to each pair's attention score
+      (relative: "we are 2 places apart").
+    more: >-
+      TIGER uses T5's relative version: a learned bonus that depends only on how far apart two tokens are.
+
+  backbone:
+    term: "Backbone"
+    label: "backbone"
+    def: >-
+      The existing model that a method is bolted onto. TrieRec is tested on three generative
+      backbones: TIGER, CoST and LETTER. All three name items with a residual-quantization
+      tree; CoST and LETTER train that tokenizer with extra goals (contrast between items,
+      agreement with customer behaviour).
+
+  tae:
+    term: "TAE (trie-aware absolute encoding)"
+    label: "TAE"
+    def: >-
+      TrieRec's Fix 1: where each token belongs. Join an item's tokens into one long vector, pass it through a small
+      two-layer network, then through one projector per depth of the tree. The result $p_{i,l}$ is
+      added to the $l$-th token of item $i$: $\hat e_{i,l} = e_{i,l} + p_{i,l}$.
+    more: >-
+      Only the history gets it, not the name being written.
+
+  tre:
+    term: "TRE (topology-aware relative encoding)"
+    label: "TRE"
+    def: >-
+      TrieRec's Fix 2: how two tokens are related. For two tokens $u$ and $v$: the depth of their
+      lowest common ancestor $d^{\text{LCA}}$, and the steps $\delta_u$, $\delta_v$ each climbs to reach it.
+      A learned table turns the triple into a bonus added to their attention score:
+      $B(d^{\text{LCA}}, \delta_u, \delta_v)$.
+    more: >-
+      Used both while reading the history and while writing the next name.
+
+  habits:
+    term: "We like what we know"
+    label: "habits"
+    def: >-
+      Did you know? On Deezer, about **89%** of the songs in a listening session are songs the
+      listener had already played before. That is what Deezer's own researchers measured on
+      3.4 million French users between March and August 2022.
+    more: >-
+      Source: Tran, Salha-Galvan, Sguerra and Hennequin, Transformers Meet ACT-R: Repeat-Aware and
+      Sequential Listening Session Recommendation, RecSys 2024 (arXiv 2408.16578), Section 4.5.1.

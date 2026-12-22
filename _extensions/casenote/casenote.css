@@ -1,0 +1,119 @@
+/* Case Note cards: parchment paper, ink-brown header, burnt-orange accents. */
+:root {
+  --cn-paper: #F6EBD3;
+  --cn-paper-edge: #E7D3AE;
+  --cn-ink: #2B2118;
+  --cn-umber: #4A3222;
+  --cn-amber: #C2652A;
+  --cn-cream: #FBF6EC;
+}
+
+/* The hidden definition that the card copies */
+.cn-def { display: none; }
+
+/* The term in the running text */
+.cn-term {
+  cursor: pointer;
+  border-bottom: 2px dotted var(--cn-amber);
+  border-radius: 2px;
+  padding: 0 1px;
+  transition: background-color .15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.cn-term:hover, .cn-term.cn-active { background: rgba(194, 101, 42, .14); }
+.cn-term:focus-visible { outline: 2px solid var(--cn-amber); outline-offset: 2px; }
+.cn-missing { border-bottom: 2px dashed #b00; }
+
+/* The card */
+.cn-card {
+  position: absolute;
+  z-index: 1080;
+  width: min(380px, calc(100vw - 24px));
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgba(255,255,255,.55), rgba(255,255,255,0) 60%),
+    var(--cn-paper);
+  color: var(--cn-ink);
+  border: 2px solid var(--cn-umber);
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 3px var(--cn-paper), inset 0 0 0 4px var(--cn-paper-edge),
+              0 14px 30px rgba(43, 33, 24, .28), 0 2px 6px rgba(43, 33, 24, .18);
+  font-family: "Literata", Georgia, serif;
+  font-size: .9rem;
+  line-height: 1.55;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity .16s ease, transform .16s ease;
+}
+.cn-card.cn-above { transform: translateY(-6px); }
+.cn-card.cn-open { opacity: 1; transform: none; }
+
+.cn-head {
+  display: flex; align-items: center; gap: .7rem;
+  background: var(--cn-umber);
+  color: var(--cn-cream);
+  padding: .55rem .6rem .55rem .65rem;
+  border-radius: 7px 7px 0 0;
+  border-bottom: 3px solid var(--cn-amber);
+}
+.cn-avatar {
+  width: 88px; height: 88px; flex: none;
+  border-radius: 50%;
+  background: var(--cn-cream);
+  box-shadow: 0 0 0 2px var(--cn-amber);
+  object-fit: cover;
+}
+.cn-heading { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.cn-kicker {
+  font-family: "Fraunces", Georgia, serif;
+  font-variant: small-caps; letter-spacing: .1em;
+  font-size: .72rem; color: #E9B98F;
+}
+.cn-title {
+  font-family: "Fraunces", Georgia, serif;
+  font-weight: 600; font-size: 1.05rem; line-height: 1.2;
+}
+.cn-close {
+  flex: none; align-self: flex-start;
+  width: 30px; height: 30px; border-radius: 50%;
+  border: 0; background: transparent; color: var(--cn-cream);
+  font-size: 1.35rem; line-height: 1; cursor: pointer;
+}
+.cn-close:hover, .cn-close:focus-visible { background: rgba(251, 246, 236, .15); outline: none; }
+
+.cn-body { padding: .8rem 1rem .9rem; }
+.cn-body .katex { font-size: 1em; }
+.cn-body a { color: #8C3B1E; }
+.cn-more { display: inline-block; margin-top: .45rem; font-style: normal; color: #5C4633; }
+
+/* Little pointer towards the term (desktop only) */
+.cn-tail {
+  position: absolute; top: -9px; width: 16px; height: 16px; margin-left: -8px;
+  background: var(--cn-umber);
+  transform: rotate(45deg);
+  border-radius: 2px;
+}
+.cn-card.cn-above .cn-tail { top: auto; bottom: -9px; background: var(--cn-paper); border-right: 2px solid var(--cn-umber); border-bottom: 2px solid var(--cn-umber); }
+
+/* Phones: bottom sheet */
+.cn-backdrop {
+  position: fixed; inset: 0; z-index: 1070;
+  background: rgba(43, 33, 24, .35);
+}
+.cn-card.cn-sheet {
+  position: fixed;
+  left: 0; right: 0; bottom: 0; top: auto;
+  width: 100%;
+  max-height: 65vh; overflow-y: auto;
+  border-radius: 14px 14px 0 0;
+  border-bottom: 0;
+  transform: translateY(24px);
+  font-size: 1rem;
+}
+.cn-card.cn-sheet.cn-open { transform: none; }
+.cn-card.cn-sheet .cn-head { border-radius: 11px 11px 0 0; }
+.cn-card.cn-sheet .cn-tail { display: none; }
+.cn-card.cn-sheet .cn-body { padding-bottom: calc(1.2rem + env(safe-area-inset-bottom)); }
+
+@media (prefers-reduced-motion: reduce) {
+  .cn-card { transition: none; }
+}

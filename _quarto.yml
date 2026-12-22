@@ -1,0 +1,48 @@
+project:
+  type: website
+  output-dir: _site
+  resources:
+    - assets/fonts/*
+    - assets/katex/**
+    - assets/professor.png
+    - assets/luke.png
+
+website:
+  title: "Case Notes on Recommendation"
+  description: "Generative recommendation, explained slowly and with the maths kept in."
+  open-graph: true            # link previews on LinkedIn and others (per-post image in its front matter)
+  twitter-card: true
+  navbar:
+    left:
+      - href: index.qmd
+        text: Posts
+      - href: about.qmd
+        text: About
+  page-footer:
+    center: "Written by Alaeddine Choukr-Allah · Built with Quarto"
+
+# The glossary behind the tap-to-open case notes. Edit glossary.yml to add terms.
+metadata-files:
+  - glossary.yml
+
+format:
+  html:
+    theme:
+      light: [cosmo, styles/theme.scss]
+    css: styles/fonts.css
+    toc: true
+    toc-location: left
+    toc-title: "In this post"
+    reference-location: margin      # footnotes become sidenotes in the margin
+    citation-location: margin
+    footnotes-hover: true
+    html-math-method:
+      method: katex
+      url: assets/katex/
+    smooth-scroll: true
+    include-in-header:
+      text: '<meta name="casenote-avatar" content="assets/professor.png, assets/luke.png">'
+    grid:
+      body-width: 820px
+      margin-width: 260px
+      sidebar-width: 220px
