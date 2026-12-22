@@ -2,7 +2,7 @@
 title: "How recommenders name items"
 subtitle: "Part 1 of Who shares your name? How generative recommenders give every item a name, through two NeurIPS 2026 papers that make opposite bets."
 author: "Alaeddine Choukr-Allah"
-date: 2026-12-14
+date: 2026-12-23
 categories: [generative recommendation, semantic IDs, NeurIPS 2026]
 description: "A random name, and a name with a family tree."
 image: tick-and-tea.svg
