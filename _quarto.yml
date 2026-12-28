@@ -9,6 +9,7 @@ project:
 
 website:
   title: "Case Notes on Recommendation"
+  site-url: "https://alaeddinechoukr.github.io/"
   description: "Generative recommendation, explained slowly and with the maths kept in."
   open-graph: true            # link previews on LinkedIn and others (per-post image in its front matter)
   twitter-card: true
@@ -42,6 +43,8 @@ format:
     smooth-scroll: true
     include-in-header:
       text: '<meta name="casenote-avatar" content="assets/professor.png, assets/luke.png">'
+    include-after-body:
+      text: '<script data-goatcounter="https://scriadine.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>'
     grid:
       body-width: 820px
       margin-width: 260px
